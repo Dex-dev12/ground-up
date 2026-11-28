@@ -19,6 +19,7 @@ import {
   Compass,
 } from 'lucide-react'
 import { GoogleReviews } from '../App.jsx'
+import { PROJECTS } from './SitePages.jsx'
 
 /* ----------------------------------------------------------------
    Google Ads landing page: Bespoke Structural Landscaping, Sydney.
@@ -37,15 +38,6 @@ const SERVICES = [
   { title: 'Pools & surrounds', text: 'Pool renovations, coping, terraces and the landscape around them.', image: '/images/neutral-bay-pool-tiers.webp', alt: 'Tiered pool terraces, Neutral Bay' },
   { title: 'Excavation & concrete', text: 'Site preparation, drainage, slabs, driveways and the groundwork behind every build.', image: '/images/excavation-site-prep.webp', alt: 'Excavation and site preparation' },
   { title: 'Garden design & planting', text: 'Considered planting plans and horticulture that suit the site and the people using it.', image: '/images/plant-photo.webp', alt: 'Layered garden planting' },
-]
-
-const PROJECTS = [
-  { image: '/images/project-roseville-sandstone-pool.webp', title: 'Sandstone walls & pool', location: 'Roseville' },
-  { image: '/images/project-mosman-pavements.webp', title: 'Stone pavement & planting', location: 'Mosman' },
-  { image: '/images/project-hunters-hill-pool-terrace.webp', title: 'Pool & stone terrace', location: 'Hunters Hill' },
-  { image: '/images/project-double-bay-poolside.webp', title: 'Poolside terrace', location: 'Double Bay' },
-  { image: '/images/project-elizabeth-bay-courtyard.webp', title: 'Tropical courtyard', location: 'Elizabeth Bay' },
-  { image: '/images/project-lavender-bay-rooftop.webp', title: 'Rooftop planters', location: 'Lavender Bay' },
 ]
 
 const PROJECT_TYPES = [
@@ -365,56 +357,71 @@ export default function LandingPage() {
         </div>
       </div>
 
-      {/* Hero */}
-      <section className="relative min-h-[88svh] sm:min-h-[90vh] flex flex-col overflow-hidden">
-        <img src="/images/hero-pool-retaining-wall.webp" alt="Sandstone retaining walls and pool built by Ground Up" className="absolute inset-0 h-full w-full object-cover" fetchPriority="high" />
-        <div className="absolute inset-0 bg-gradient-to-r from-deep/85 via-deep/55 to-deep/10" />
-        <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-deep/60 to-transparent" />
+      {/* Hero: same photo and style as the homepage */}
+      <section className="relative min-h-[92svh] sm:min-h-[100dvh] flex flex-col overflow-hidden">
+        <img
+          src="/images/home-page-ground-up.webp"
+          alt="Modern home with timber cladding behind a natural swimming pond, a Ground Up project"
+          className="hero-kenburns absolute inset-0 h-full w-full object-cover"
+          fetchPriority="high"
+        />
+        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
 
-        <header className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between px-5 sm:px-8 py-5">
+        <header className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between px-5 sm:px-8 py-5 [filter:drop-shadow(0_1px_8px_rgba(16,20,15,0.55))]">
           <img src="/brand/GroundUp_Logo_White_Spaced.png" alt="Ground Up" className="h-3 sm:h-5 w-auto" />
           <a
             href={PHONE_HREF}
             onClick={() => track('lp_call_click', { where: 'header' })}
             aria-label={`Call ${PHONE_DISPLAY}`}
-            className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/[0.12] px-3 py-3 sm:px-4 sm:py-2.5 text-sm font-semibold text-white backdrop-blur-md transition hover:bg-white/20"
+            className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-deep/55 px-3 py-3 sm:px-4 sm:py-2.5 text-sm font-semibold text-white backdrop-blur-md transition hover:border-accent"
           >
             <Phone className="h-4 w-4" />
             <span className="hidden sm:inline">{PHONE_DISPLAY}</span>
           </a>
         </header>
 
-        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 items-center px-5 sm:px-8 pb-14 pt-6">
-          <div className="max-w-2xl text-white">
-            <p className="font-mono text-[11px] sm:text-xs uppercase tracking-[0.3em] text-white/80">Lower North Shore · Sydney</p>
-            <h1 className="font-display mt-5 text-[2rem] leading-[1.12] sm:text-5xl lg:text-6xl font-semibold tracking-[0.06em] sm:tracking-[0.08em] [text-wrap:balance]">
-              Bespoke Structural Landscaping, Sydney
+        <div className="relative z-10 flex flex-1 flex-col items-center justify-center text-center px-5 sm:px-8 pb-16 pt-2 [text-shadow:0_1px_12px_rgba(16,20,15,0.5)]">
+          <div className="max-w-4xl">
+            <div className="mx-auto mb-7 sm:mb-9 h-24 w-24 sm:h-32 sm:w-32">
+              <img src="/brand/stamp-white.png" alt="Constructing sustainable landscapes" className="stamp-spin h-full w-full [filter:drop-shadow(0_1px_6px_rgba(16,20,15,0.6))]" />
+            </div>
+            <p className="font-mono text-[11px] sm:text-xs font-medium uppercase tracking-[0.3em] text-white [text-shadow:0_1px_10px_rgba(16,20,15,0.75)]">Lower North Shore · Sydney</p>
+            <h1 className="mt-5 text-white">
+              <span className="block font-display font-light text-[1.6rem] sm:text-4xl md:text-5xl tracking-[0.1em] text-balance" style={{ lineHeight: '1.1' }}>
+                Bespoke Structural
+              </span>
+              <span className="block font-display font-light text-[1.6rem] sm:text-4xl md:text-5xl tracking-[0.1em] mt-2 sm:mt-3" style={{ lineHeight: '1.1' }}>
+                Landscaping, Sydney
+              </span>
             </h1>
-            <p className="mt-6 max-w-xl text-base sm:text-lg text-white/90 leading-relaxed">
+            <p className="mx-auto mt-7 max-w-xl text-base sm:text-lg text-white leading-relaxed">
               Retaining walls, stonework, paving, pools and complete garden builds, designed and constructed by one experienced team.
             </p>
 
-            <div className="mt-9 flex flex-col sm:flex-row sm:items-start gap-5 sm:gap-6">
-              <div className="flex flex-col">
-                <CallButton className="bg-white text-primary-dark shadow-2xl shadow-black/30 w-full sm:w-auto" />
-                <p className="mt-3 text-xs text-white/70 text-center sm:text-left">Speak directly with Angus, the owner.</p>
-              </div>
-              <a href="#quote" onClick={toQuote} className="inline-flex items-center justify-center gap-2 text-sm font-semibold text-white/90 hover:text-white transition sm:mt-5">
+            <div className="mt-9 flex flex-col items-center gap-4">
+              <CallButton className="bg-primary text-white shadow-2xl shadow-primary/40 border border-transparent hover:border-accent w-full sm:w-auto [text-shadow:none]" />
+              <p className="text-xs text-white">Speak directly with Angus, the owner.</p>
+              <a href="#quote" onClick={toQuote} className="mt-1 inline-flex items-center justify-center gap-2 rounded-full border border-white/30 bg-deep/55 px-6 py-3 text-sm font-semibold text-white backdrop-blur-md transition hover:border-accent [text-shadow:none]">
                 Or get a quote online <ArrowDown className="h-4 w-4" />
               </a>
             </div>
 
-            <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-[13px] text-white/85">
-              <li className="flex items-center gap-2">
-                <span className="flex text-[#F4C542]">{[0, 1, 2, 3, 4].map((i) => <Star key={i} className="h-3.5 w-3.5 fill-current" />)}</span>
-                Google reviews
-              </li>
-              <li className="flex items-center gap-2"><Check className="h-4 w-4 text-[#9BC4A7]" /> Design &amp; build, one team</li>
-              <li className="flex items-center gap-2"><Check className="h-4 w-4 text-[#9BC4A7]" /> Award-winning gardens</li>
-            </ul>
           </div>
         </div>
       </section>
+
+      {/* Trust strip */}
+      <div className="border-b border-divider bg-surface px-5 py-4">
+        <ul className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-8 gap-y-2 text-[13px] text-ink">
+          <li className="flex items-center gap-2">
+            <span className="flex text-[#E8B12E]">{[0, 1, 2, 3, 4].map((i) => <Star key={i} className="h-3.5 w-3.5 fill-current" />)}</span>
+            Google reviews
+          </li>
+          <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" /> Design &amp; build, one team</li>
+          <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" /> Award-winning gardens</li>
+          <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" /> Sydney-wide</li>
+        </ul>
+      </div>
 
       {/* Services */}
       <section className="px-5 sm:px-8 py-20 sm:py-28">
@@ -442,33 +449,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Why Ground Up */}
-      <section className="bg-primary-dark text-white px-5 sm:px-8 py-20 sm:py-24">
-        <div className="mx-auto max-w-7xl grid gap-12 lg:grid-cols-12 lg:items-center">
-          <div className="lg:col-span-5">
-            <p className="font-mono text-xs uppercase tracking-[0.25em] text-white/60">╱ Why Ground Up</p>
-            <h2 className="font-display mt-4 text-2xl sm:text-4xl font-semibold tracking-[0.12em]">One team from first sketch to final stone</h2>
-            <p className="mt-5 text-white/75 leading-relaxed">
-              Our team of designers, builders and horticulturists work on every project together, so the garden that gets designed is the garden that gets built.
-            </p>
-            <CallButton size="md" className="mt-8 bg-white text-primary-dark" />
-          </div>
-          <div className="lg:col-span-7 grid gap-5 sm:grid-cols-3">
-            {[
-              ['01', 'Design & concept', 'We walk the site with you, understand your needs and share initial ideas.'],
-              ['02', 'Plan & documentation', 'A concept plan covering layout, materials and plants, refined with you.'],
-              ['03', 'Build & finish', 'Our own crew builds it, from groundwork and walls through to planting.'],
-            ].map(([n, t, d]) => (
-              <div key={n} className="rounded-4xl border border-white/15 bg-white/[0.04] p-6">
-                <span className="font-display text-2xl font-medium text-white/50">{n}</span>
-                <h3 className="font-display mt-4 text-sm font-semibold tracking-[0.14em]">{t}</h3>
-                <p className="mt-2 text-sm text-white/70 leading-relaxed">{d}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* Projects */}
       <section className="px-5 sm:px-8 py-20 sm:py-28">
         <div className="mx-auto max-w-7xl">
@@ -482,13 +462,13 @@ export default function LandingPage() {
             </a>
           </div>
           <div className="mt-10 grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
-            {PROJECTS.map((p) => (
-              <figure key={p.image} className="group relative overflow-hidden rounded-3xl sm:rounded-4xl aspect-[4/5] sm:aspect-[4/3]">
-                <img src={p.image} alt={`${p.title}, ${p.location}`} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+            {PROJECTS.map((p, i) => (
+              <figure key={p.image} className={`group relative overflow-hidden rounded-3xl sm:rounded-4xl sm:aspect-[4/3] ${i === PROJECTS.length - 1 ? 'col-span-2 lg:col-span-1 aspect-[16/10]' : 'aspect-[4/5]'}`}>
+                <img src={p.image} alt={p.alt} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                 <div className="absolute inset-0 bg-gradient-to-t from-deep/75 via-transparent to-transparent" />
                 <figcaption className="absolute bottom-0 left-0 p-4 sm:p-5 text-white">
                   <span className="block font-mono text-[10px] uppercase tracking-[0.25em] text-white/75">{p.location}</span>
-                  <span className="block mt-1 text-sm sm:text-base font-semibold">{p.title}</span>
+                  <span className="block mt-1 text-sm sm:text-base font-semibold leading-snug">{p.title}</span>
                 </figcaption>
               </figure>
             ))}

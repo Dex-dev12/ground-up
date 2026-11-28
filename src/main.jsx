@@ -5,6 +5,7 @@ import App, { Layout, SERVICES_FULL } from './App.jsx'
 import { AboutPage, ServicesPage, ServiceDetailPage, ProjectsPage, SustainabilityPage, ContactPage, NotFoundPage } from './pages/SitePages.jsx'
 import PrivacyPolicy from './pages/PrivacyPolicy.jsx'
 import Terms from './pages/Terms.jsx'
+import LandingPage from './pages/LandingPage.jsx'
 import './index.css'
 
 const withLayout = (page) => <Layout>{page}</Layout>
@@ -51,6 +52,7 @@ createRoot(document.getElementById('root')).render(
         <Route path="/contact" element={withLayout(<ContactPage />)} />
         <Route path="/privacy" element={<PrivacyPolicy />} />
         <Route path="/terms" element={<Terms />} />
+        <Route path="/landscaping-sydney" element={<LandingPage />} />
         <Route path="*" element={withLayout(<NotFoundPage />)} />
       </Routes>
     </BrowserRouter>

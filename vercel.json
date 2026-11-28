@@ -11,5 +11,5 @@
     { "source": "/sitemap_index.xml", "destination": "/sitemap.xml", "permanent": true },
     { "source": "/:name(.*)-sitemap.xml", "destination": "/sitemap.xml", "permanent": true }
   ],
-  "rewrites": [{ "source": "/(.*)", "destination": "/" }]
+  "rewrites": [{ "source": "/((?!api/).*)", "destination": "/" }]
 }

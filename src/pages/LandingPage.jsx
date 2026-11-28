@@ -31,15 +31,6 @@ import { PROJECTS } from './SitePages.jsx'
 const PHONE_DISPLAY = '0428 978 887'
 const PHONE_HREF = 'tel:+61428978887'
 
-const SERVICES = [
-  { title: 'Retaining walls', text: 'Engineered sandstone, block and sleeper walls that hold the slope and look the part.', image: '/images/stone-retaining-wall-steps.webp', alt: 'Sandstone retaining wall with stone steps' },
-  { title: 'Stone masonry', text: 'Hand-laid sandstone walls, steps, cladding and crazy paving.', image: '/images/sandstone-wall-crazy-paving.webp', alt: 'Sandstone wall with crazy paving' },
-  { title: 'Paving & tiling', text: 'Natural stone and porcelain paving for terraces, paths and entertaining areas.', image: '/images/sandstone-pavers-bench.webp', alt: 'Sandstone pavers with a timber bench' },
-  { title: 'Pools & surrounds', text: 'Pool renovations, coping, terraces and the landscape around them.', image: '/images/neutral-bay-pool-tiers.webp', alt: 'Tiered pool terraces, Neutral Bay' },
-  { title: 'Excavation & concrete', text: 'Site preparation, drainage, slabs, driveways and the groundwork behind every build.', image: '/images/excavation-site-prep.webp', alt: 'Excavation and site preparation' },
-  { title: 'Garden design & planting', text: 'Considered planting plans and horticulture that suit the site and the people using it.', image: '/images/plant-photo.webp', alt: 'Layered garden planting' },
-]
-
 const PROJECT_TYPES = [
   { value: 'Retaining walls & structural', icon: BrickWall },
   { value: 'Stone masonry', icon: Mountain },
@@ -385,22 +376,18 @@ export default function LandingPage() {
             <div className="mx-auto mb-7 sm:mb-9 h-24 w-24 sm:h-32 sm:w-32">
               <img src="/brand/stamp-white.png" alt="Constructing sustainable landscapes" className="stamp-spin h-full w-full [filter:drop-shadow(0_1px_6px_rgba(16,20,15,0.6))]" />
             </div>
-            <p className="font-mono text-[11px] sm:text-xs font-medium uppercase tracking-[0.3em] text-white [text-shadow:0_1px_10px_rgba(16,20,15,0.75)]">Lower North Shore · Sydney</p>
-            <h1 className="mt-5 text-white">
-              <span className="block font-display font-light text-[1.6rem] sm:text-4xl md:text-5xl tracking-[0.1em] text-balance" style={{ lineHeight: '1.1' }}>
+            <h1 className="text-white [text-shadow:0_2px_18px_rgba(16,20,15,0.6)]">
+              <span className="block font-display font-semibold text-[1.85rem] sm:text-5xl lg:text-6xl tracking-[0.08em]" style={{ lineHeight: '1.1' }}>
                 Bespoke Structural
               </span>
-              <span className="block font-display font-light text-[1.6rem] sm:text-4xl md:text-5xl tracking-[0.1em] mt-2 sm:mt-3" style={{ lineHeight: '1.1' }}>
+              <span className="block font-display font-semibold text-[1.85rem] sm:text-5xl lg:text-6xl tracking-[0.08em] mt-1 sm:mt-2" style={{ lineHeight: '1.1' }}>
                 Landscaping, Sydney
               </span>
             </h1>
-            <p className="mx-auto mt-7 max-w-xl text-base sm:text-lg text-white leading-relaxed">
-              Retaining walls, stonework, paving, pools and complete garden builds, designed and constructed by one experienced team.
-            </p>
 
-            <div className="mt-9 flex flex-col items-center gap-4">
-              <CallButton className="bg-primary text-white shadow-2xl shadow-primary/40 border border-transparent hover:border-accent w-full sm:w-auto [text-shadow:none]" />
-              <p className="text-xs text-white">Speak directly with Angus, the owner.</p>
+            <div className="mt-10 flex flex-col items-center gap-4">
+              <CallButton className="bg-white text-primary-dark shadow-2xl shadow-black/30 w-full sm:w-auto [text-shadow:none]" />
+              <p className="text-xs font-medium text-white">Speak directly with Angus, the owner.</p>
               <a href="#quote" onClick={toQuote} className="mt-1 inline-flex items-center justify-center gap-2 rounded-full border border-white/30 bg-deep/55 px-6 py-3 text-sm font-semibold text-white backdrop-blur-md transition hover:border-accent [text-shadow:none]">
                 Or get a quote online <ArrowDown className="h-4 w-4" />
               </a>
@@ -423,34 +410,33 @@ export default function LandingPage() {
         </ul>
       </div>
 
-      {/* Services */}
-      <section className="px-5 sm:px-8 py-20 sm:py-28">
-        <div className="mx-auto max-w-7xl">
-          <div className="max-w-2xl">
-            <p className="font-mono text-xs uppercase tracking-[0.25em] text-primary-dark">╱ What we build</p>
-            <h2 className="font-display mt-4 text-2xl sm:text-4xl font-semibold tracking-[0.12em] text-ink">Structural work done properly</h2>
-            <p className="mt-5 text-muted text-lg leading-relaxed">
-              From the excavation and walls that hold a site together to the stone, planting and finishes you see every day.
-            </p>
+      {/* Quote form */}
+      <section id="quote" className="scroll-mt-4 px-5 sm:px-8 py-16 sm:py-24">
+        <div className="mx-auto max-w-7xl grid gap-10 lg:grid-cols-12 lg:gap-14">
+          <div className="lg:col-span-5">
+            <p className="font-mono text-xs uppercase tracking-[0.25em] text-primary-dark">╱ Get a quote</p>
+            <h2 className="font-display mt-4 text-2xl sm:text-4xl font-semibold tracking-[0.12em] text-ink">Tell us about your project</h2>
+            <p className="mt-5 text-muted text-lg leading-relaxed">Three quick questions, under a minute. Angus will call you back to talk it through.</p>
+
+            <div className="mt-10 rounded-4xl bg-primary-dark p-7 text-white">
+              <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-white/60">Prefer to talk?</p>
+              <p className="mt-3 text-lg leading-snug">Call Angus directly and get your project booked in.</p>
+              <CallButton size="md" className="mt-6 w-full bg-white text-primary-dark" />
+              <p className="mt-4 flex items-center gap-2 text-xs text-white/60">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#9BC4A7]" /> Limited summer spots remaining
+              </p>
+            </div>
           </div>
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {SERVICES.map((s) => (
-              <article key={s.title} className="group overflow-hidden rounded-4xl bg-surface border border-divider">
-                <div className="aspect-[4/3] overflow-hidden">
-                  <img src={s.image} alt={s.alt} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                </div>
-                <div className="p-6">
-                  <h3 className="font-display text-base font-semibold tracking-[0.14em] text-ink">{s.title}</h3>
-                  <p className="mt-2 text-sm text-muted leading-relaxed">{s.text}</p>
-                </div>
-              </article>
-            ))}
+          <div className="lg:col-span-7">
+            <div className="relative rounded-5xl border border-divider bg-surface p-6 sm:p-10 shadow-xl shadow-primary/5">
+              <QuoteForm />
+            </div>
           </div>
         </div>
       </section>
 
       {/* Projects */}
-      <section className="px-5 sm:px-8 py-20 sm:py-28">
+      <section className="px-5 sm:px-8 pb-20 sm:pb-28 pt-4">
         <div className="mx-auto max-w-7xl">
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6">
             <div>
@@ -472,31 +458,6 @@ export default function LandingPage() {
                 </figcaption>
               </figure>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Quote form */}
-      <section id="quote" className="scroll-mt-4 px-5 sm:px-8 pb-20 sm:pb-28">
-        <div className="mx-auto max-w-7xl grid gap-10 lg:grid-cols-12 lg:gap-14">
-          <div className="lg:col-span-5">
-            <p className="font-mono text-xs uppercase tracking-[0.25em] text-primary-dark">╱ Get a quote</p>
-            <h2 className="font-display mt-4 text-2xl sm:text-4xl font-semibold tracking-[0.12em] text-ink">Tell us about your project</h2>
-            <p className="mt-5 text-muted text-lg leading-relaxed">Three quick questions, under a minute. Angus will call you back to talk it through.</p>
-
-            <div className="mt-10 rounded-4xl bg-primary-dark p-7 text-white">
-              <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-white/60">Prefer to talk?</p>
-              <p className="mt-3 text-lg leading-snug">Call Angus directly and get your project booked in.</p>
-              <CallButton size="md" className="mt-6 w-full bg-white text-primary-dark" />
-              <p className="mt-4 flex items-center gap-2 text-xs text-white/60">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#9BC4A7]" /> Limited summer spots remaining
-              </p>
-            </div>
-          </div>
-          <div className="lg:col-span-7">
-            <div className="relative rounded-5xl border border-divider bg-surface p-6 sm:p-10 shadow-xl shadow-primary/5">
-              <QuoteForm />
-            </div>
           </div>
         </div>
       </section>

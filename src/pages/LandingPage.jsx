@@ -2,27 +2,17 @@ import { useEffect, useRef, useState } from 'react'
 import {
   Phone,
   ArrowRight,
-  ArrowLeft,
   ArrowDown,
-  BrickWall,
-  Mountain,
-  Grid2x2,
-  Waves,
-  Sprout,
-  PencilRuler,
-  HelpCircle,
+  ArrowUpRight,
   Check,
   Star,
-  Zap,
-  CalendarDays,
-  CalendarClock,
-  Compass,
 } from 'lucide-react'
-import { GoogleReviews } from '../App.jsx'
+import { Ruler, Award, Handshake, Gem } from 'lucide-react'
+import { GoogleReviews, loadGhlEmbedScript, ServicesGrid } from '../App.jsx'
 import { PROJECTS } from './SitePages.jsx'
 
 /* ----------------------------------------------------------------
-   Google Ads landing page: Bespoke Structural Landscaping, Sydney.
+   Google Ads landing page (/landscaping-north-shore): Bespoke Structural Landscaping, Mosman.
    Built to convert paid clicks: the phone call is the primary action,
    a three-step quote form sits lower down, Google reviews close it out.
    No site navigation on purpose, so visitors aren't pulled away.
@@ -31,22 +21,159 @@ import { PROJECTS } from './SitePages.jsx'
 const PHONE_DISPLAY = '0428 978 887'
 const PHONE_HREF = 'tel:+61428978887'
 
-const PROJECT_TYPES = [
-  { value: 'Retaining walls & structural', icon: BrickWall },
-  { value: 'Stone masonry', icon: Mountain },
-  { value: 'Paving & tiling', icon: Grid2x2 },
-  { value: 'Pool renovation & surrounds', icon: Waves },
-  { value: 'Full garden design & build', icon: PencilRuler },
-  { value: 'Planting & garden design', icon: Sprout },
-  { value: 'Something else', icon: HelpCircle },
+// Google rating as shown on the reviews widget (update when it changes)
+const RATING = '5.0'
+const REVIEW_COUNT = 14
+
+// Header slideshow: real project photos crossfading with a slow zoom.
+// Phones get smaller portrait-cropped copies; index.html preloads slide 1.
+const HERO_SLIDES = [
+  { src: '/images/pool-sandstone-surrounds.webp', alt: 'Tiered sandstone retaining walls and paving around a pool, a Ground Up project' },
+  { src: '/images/pool-boulder-garden-bed.webp', alt: 'Sandstone boulders, new garden beds and a paved path beside a pool, a Ground Up project' },
+  { src: '/images/pool-lawn-glass-fence.webp', alt: 'Pool with stone coping, glass fencing and a new lawn, a Ground Up project' },
+]
+const SLIDE_MS = 6000
+
+const INSTAGRAM_URL = 'https://www.instagram.com/groundup.com.co/'
+
+// Project photo that opens Ground Up's Instagram in a new tab
+function InstaTile({ project, className = '', big = false }) {
+  return (
+    <a
+      href={INSTAGRAM_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={() => track('lp_instagram_click', { project: project.title })}
+      aria-label={`${project.title}, ${project.location}. See more on Instagram`}
+      className={`group relative block overflow-hidden ${className}`}
+    >
+      <img src={project.image} alt={project.alt} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+      <div className="absolute inset-0 bg-gradient-to-t from-deep/75 via-transparent to-transparent" />
+      <span className={`absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-deep/55 backdrop-blur-md text-white font-semibold transition group-hover:bg-deep/80 ${big ? 'px-4 py-2 text-xs sm:text-sm' : 'px-2.5 py-1.5 text-[10px] sm:text-[11px]'}`}>
+        Instagram <ArrowUpRight className={big ? 'h-4 w-4' : 'h-3 w-3'} />
+      </span>
+      <span className={`absolute bottom-0 left-0 text-white ${big ? 'p-6 sm:p-8' : 'p-4'}`}>
+        <span className={`block font-mono uppercase tracking-[0.25em] text-white/75 ${big ? 'text-[11px]' : 'text-[10px]'}`}>{project.location}</span>
+        <span className={`block font-semibold leading-snug ${big ? 'mt-1.5 text-lg sm:text-xl' : 'mt-1 text-sm'}`}>{project.title}</span>
+      </span>
+    </a>
+  )
+}
+
+// North Shore projects lead; the rest of Sydney sits underneath
+const NORTH_SHORE_ORDER = [
+  '/images/project-hunters-hill-best-view.webp',
+  '/images/project-mosman-pavements.webp',
+  '/images/project-roseville-sandstone-pool.webp',
+  '/images/project-lavender-bay-rooftop.webp',
+  '/images/project-hunters-hill-pool-terrace.webp',
+  '/images/project-taronga-zoo.webp',
+]
+const NORTH_SHORE_PROJECTS = NORTH_SHORE_ORDER.map((img) => PROJECTS.find((p) => p.image === img)).filter(Boolean)
+
+const WHY_US = [
+  { icon: Ruler, title: 'Built around your property', text: 'Every project starts with a walk of your site, so the landscape is tailored to your home, your block and how you live outdoors.' },
+  { icon: Award, title: 'Quality workmanship', text: 'Stone masons, builders and horticulturists who take care over every wall, step and plant. Our work won Best Landscape Garden from Hunters Hill Council.' },
+  { icon: Handshake, title: 'Professional, start to finish', text: 'One team designs and builds, with Angus as your point of contact from the first site visit to the final handover.' },
+  { icon: Gem, title: 'Truly bespoke', text: 'No templates. Layout, materials and planting are chosen for your property, never copied from the last job.' },
 ]
 
-const TIMELINES = [
-  { value: 'As soon as possible', icon: Zap },
-  { value: 'Within 1 to 3 months', icon: CalendarDays },
-  { value: 'In 3 to 6 months', icon: CalendarClock },
-  { value: 'Just planning for now', icon: Compass },
+const FAQS = [
+  {
+    q: 'Which areas do you service?',
+    a: 'We service Mosman, Cremorne, Neutral Bay, Hunters Hill, Cammeray, North Sydney, Willoughby and the surrounding Lower North Shore suburbs. Angus will come out to see your site in person.',
+  },
+  {
+    q: 'Can you build on steep or sloping blocks?',
+    a: 'Yes, that is our specialty. Many Lower North Shore homes sit on sloping, sandstone sites, and we handle the structural side: excavation, retaining walls, drainage, steps and stone work, so the garden is built to last.',
+  },
+  {
+    q: 'Do you design the garden as well as build it?',
+    a: 'Yes. Design and build is done by one team, so the people planning your landscape are the same team building it. No handover gaps and one point of contact from start to finish.',
+  },
+  {
+    q: 'How does the free consultation work?',
+    a: 'Send the form or call Angus on 0428 978 887. He will talk through your ideas, visit your site for a free on-site consultation, then put together a clear written quote for your project.',
+  },
 ]
+
+function HeroSlides() {
+  const [active, setActive] = useState(0)
+  const [prev, setPrev] = useState(null)
+  // Slides 2 and 3 only start downloading after the page has loaded, so the
+  // first photo, the form and the rest of the page get the bandwidth first.
+  const [loadRest, setLoadRest] = useState(false)
+
+  useEffect(() => {
+    let timer
+    const go = () => {
+      timer = setTimeout(() => setLoadRest(true), 500)
+    }
+    if (document.readyState === 'complete') go()
+    else window.addEventListener('load', go, { once: true })
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('load', go)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!loadRest) return undefined
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined
+    const id = setInterval(() => {
+      setActive((a) => {
+        setPrev(a)
+        return (a + 1) % HERO_SLIDES.length
+      })
+    }, SLIDE_MS)
+    return () => clearInterval(id)
+  }, [loadRest])
+
+  return (
+    <div className="absolute inset-0 overflow-hidden">
+      {HERO_SLIDES.map((s, i) => (i === 0 || loadRest) && (
+        <picture key={s.src}>
+          <source media="(max-width: 767px)" srcSet={s.src.replace('.webp', '-mobile.webp')} />
+          <img
+            src={s.src}
+            alt={i === active ? s.alt : ''}
+            aria-hidden={i !== active}
+            fetchPriority={i === 0 ? 'high' : 'low'}
+            decoding="async"
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[1500ms] ease-in-out ${i === active || i === prev ? 'lp-zoom' : ''}`}
+            style={{ opacity: i === active ? 1 : 0 }}
+          />
+        </picture>
+      ))}
+    </div>
+  )
+}
+
+// Renders its children only once they're close to the screen, so heavy
+// third-party widgets don't slow down the first load of the page.
+function NearView({ children, minHeight = 320 }) {
+  const ref = useRef(null)
+  const [show, setShow] = useState(false)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setShow(true)
+      return undefined
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setShow(true)
+          io.disconnect()
+        }
+      },
+      { rootMargin: '800px 0px' },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+  return <div ref={ref} style={{ minHeight: show ? undefined : minHeight }}>{show && children}</div>
+}
 
 function track(event, detail = {}) {
   try {
@@ -75,244 +202,53 @@ function CallButton({ className = '', size = 'lg', label }) {
   )
 }
 
-/* ---------------- validation (same rules as a careful site form) ---------------- */
-function isValidAuPhone(value) {
-  let digits = value.replace(/[\s\-().]/g, '')
-  if (digits.startsWith('+61')) digits = '0' + digits.slice(3)
-  else if (digits.startsWith('61') && digits.length === 11) digits = '0' + digits.slice(2)
-  if (!/^\d+$/.test(digits)) return false
-  if (/^0\d(\d)\1{7}$/.test(digits) || digits === '0412345678') return false
-  return /^0[23478]\d{8}$/.test(digits) || /^1[38]00\d{6}$/.test(digits) || /^13\d{4}$/.test(digits)
-}
+// Native GHL form for the landing page. The iframe is in the first render (not
+// lazy) so it starts loading with the page; a skeleton covers it until ready.
+const LP_FORM_ID = 'qGj45jP4ZLum8Mm6p9ou'
 
-function validateContact(c) {
-  const errors = {}
-  if (!c.firstName.trim()) errors.firstName = 'Please enter your first name.'
-  if (!c.phone.trim()) errors.phone = 'Please enter your phone number.'
-  else if (!isValidAuPhone(c.phone)) errors.phone = 'Please enter a valid Australian number, like 0412 345 678.'
-  if (!c.email.trim()) errors.email = 'Please enter your email address.'
-  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c.email.trim())) errors.email = 'Please enter a valid email address.'
-  return errors
-}
+function LandingGhlForm() {
+  const [loaded, setLoaded] = useState(false)
 
-/* ---------------- three-step quote form ---------------- */
-function QuoteForm() {
-  const [step, setStep] = useState(0) // 0 project, 1 timeline, 2 contact
-  const [projectType, setProjectType] = useState('')
-  const [timeline, setTimeline] = useState('')
-  const [contact, setContact] = useState({ firstName: '', lastName: '', phone: '', email: '', suburb: '', notes: '' })
-  const [errors, setErrors] = useState({})
-  const [status, setStatus] = useState('idle') // idle | sending | sent | error
-  const honeypot = useRef(null)
-  const attribution = useRef({})
-
-  // Keep ad attribution (gclid, utm_*) so GHL knows which ad the lead came from
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search)
-    const keep = {}
-    ;['gclid', 'gbraid', 'wbraid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'].forEach((k) => {
-      if (params.get(k)) keep[k] = params.get(k)
-    })
-    attribution.current = { ...keep, landing_page: window.location.href, referrer: document.referrer || '' }
+    loadGhlEmbedScript()
   }, [])
 
-  const choose = (setter, value, next) => {
-    setter(value)
-    track('lp_form_step', { step: next })
-    setTimeout(() => setStep(next), 180)
-  }
-
-  const update = (patch) => {
-    const next = { ...contact, ...patch }
-    setContact(next)
-    if (Object.keys(errors).length) setErrors(validateContact(next))
-  }
-
-  const submit = async (e) => {
-    e.preventDefault()
-    if (status === 'sending') return
-    const errs = validateContact(contact)
-    setErrors(errs)
-    if (Object.keys(errs).length) {
-      const first = ['firstName', 'phone', 'email'].find((k) => errs[k])
-      document.getElementById(`lp-${first}`)?.focus()
-      return
-    }
-    setStatus('sending')
-    try {
-      const res = await fetch('/api/lead', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          first_name: contact.firstName.trim(),
-          last_name: contact.lastName.trim(),
-          phone: contact.phone.trim(),
-          email: contact.email.trim(),
-          suburb: contact.suburb.trim(),
-          notes: contact.notes.trim(),
-          project_type: projectType,
-          timeline,
-          company: honeypot.current?.value || '',
-          ...attribution.current,
-        }),
-      })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      track('lp_lead_submit', { project_type: projectType, timeline })
-      setStatus('sent')
-    } catch {
-      setStatus('error')
-    }
-  }
-
-  const progress = status === 'sent' ? 100 : ((step + 1) / 3) * 100
-
-  if (status === 'sent') {
-    return (
-      <div className="text-center py-10 px-2">
-        <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-primary/15">
-          <Check className="h-8 w-8 text-primary-dark" strokeWidth={2.5} />
+  return (
+    <div className="relative">
+      {!loaded && (
+        <div aria-hidden="true" className="absolute inset-0 p-4 animate-pulse">
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <div key={i} className="mb-6">
+              <div className="h-2.5 w-24 rounded bg-divider/70 mb-2.5" />
+              <div className="h-11 rounded-full bg-background" />
+            </div>
+          ))}
+          <div className="mt-8 ml-auto h-14 w-44 rounded-full bg-divider/70" />
         </div>
-        <h3 className="font-display text-xl sm:text-2xl font-semibold tracking-[0.12em] text-ink">
-          Thanks, {contact.firstName.trim()}
-        </h3>
-        <p className="mt-3 text-muted max-w-sm mx-auto leading-relaxed">
-          We've got your details. Angus will be in touch shortly to talk through your project.
-        </p>
-        <CallButton size="md" label={`Can't wait? Call ${PHONE_DISPLAY}`} className="mt-7 bg-primary text-white shadow-lg shadow-primary/30" />
-      </div>
-    )
-  }
-
-  const optionClass = (active) =>
-    `group flex w-full items-center gap-3.5 rounded-2xl border px-4 py-3.5 text-left transition-all duration-200 ${
-      active
-        ? 'border-primary bg-primary text-white shadow-lg shadow-primary/20'
-        : 'border-divider bg-background/60 text-ink hover:border-primary/60 hover:bg-white'
-    }`
-
-  return (
-    <div>
-      {/* progress */}
-      <div className="flex items-center justify-between mb-3">
-        <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted">Step {step + 1} of 3</span>
-        {step > 0 && (
-          <button type="button" onClick={() => setStep(step - 1)} className="inline-flex items-center gap-1.5 text-xs text-muted hover:text-ink transition">
-            <ArrowLeft className="h-3.5 w-3.5" /> Back
-          </button>
-        )}
-      </div>
-      <div className="h-1.5 rounded-full bg-background overflow-hidden mb-7">
-        <div className="h-full rounded-full bg-primary transition-all duration-500" style={{ width: `${progress}%` }} />
-      </div>
-
-      {step === 0 && (
-        <fieldset>
-          <legend className="font-display text-lg sm:text-xl font-semibold tracking-[0.08em] text-ink mb-5">
-            What kind of project are you after?
-          </legend>
-          <div className="grid sm:grid-cols-2 gap-3">
-            {PROJECT_TYPES.map(({ value, icon: Icon }) => (
-              <button key={value} type="button" onClick={() => choose(setProjectType, value, 1)} className={optionClass(projectType === value)}>
-                <Icon className={`h-5 w-5 shrink-0 ${projectType === value ? 'text-white' : 'text-primary-dark'}`} />
-                <span className="text-[15px] font-medium leading-snug">{value}</span>
-              </button>
-            ))}
-          </div>
-        </fieldset>
       )}
-
-      {step === 1 && (
-        <fieldset>
-          <legend className="font-display text-lg sm:text-xl font-semibold tracking-[0.08em] text-ink mb-5">
-            When are you looking to start?
-          </legend>
-          <div className="grid gap-3">
-            {TIMELINES.map(({ value, icon: Icon }) => (
-              <button key={value} type="button" onClick={() => choose(setTimeline, value, 2)} className={optionClass(timeline === value)}>
-                <Icon className={`h-5 w-5 shrink-0 ${timeline === value ? 'text-white' : 'text-primary-dark'}`} />
-                <span className="text-[15px] font-medium">{value}</span>
-              </button>
-            ))}
-          </div>
-        </fieldset>
-      )}
-
-      {step === 2 && (
-        <form onSubmit={submit} noValidate>
-          <p className="font-display text-lg sm:text-xl font-semibold tracking-[0.08em] text-ink mb-1.5">
-            Where should we send your quote?
-          </p>
-          <p className="text-sm text-muted mb-5">
-            {projectType} · {timeline}
-          </p>
-          <div className="grid sm:grid-cols-2 gap-4">
-            <LpField id="firstName" label="First name *" autoComplete="given-name" value={contact.firstName} onChange={(v) => update({ firstName: v })} error={errors.firstName} />
-            <LpField id="lastName" label="Last name" autoComplete="family-name" value={contact.lastName} onChange={(v) => update({ lastName: v })} />
-            <LpField id="phone" label="Phone *" type="tel" autoComplete="tel" value={contact.phone} onChange={(v) => update({ phone: v })} error={errors.phone} />
-            <LpField id="email" label="Email *" type="email" autoComplete="email" value={contact.email} onChange={(v) => update({ email: v })} error={errors.email} />
-            <div className="sm:col-span-2">
-              <LpField id="suburb" label="Suburb" autoComplete="address-level2" value={contact.suburb} onChange={(v) => update({ suburb: v })} />
-            </div>
-            <div className="sm:col-span-2">
-              <label htmlFor="lp-notes" className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted mb-2 block">Anything else? (optional)</label>
-              <textarea
-                id="lp-notes"
-                rows={3}
-                value={contact.notes}
-                onChange={(e) => update({ notes: e.target.value })}
-                placeholder="Size of the area, what's there now, ideas..."
-                className="w-full bg-background border border-divider rounded-2xl px-4 py-3 text-ink placeholder-muted/60 focus:border-primary focus:ring-4 focus:ring-primary/15 outline-none transition resize-none"
-              />
-            </div>
-          </div>
-          {/* spam trap: real people never see or fill this */}
-          <input ref={honeypot} type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />
-
-          {status === 'error' && (
-            <div role="alert" className="mt-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3.5 text-sm">
-              <p className="font-semibold text-red-800">Sorry, that didn't send.</p>
-              <p className="mt-1 text-muted">
-                Please call Angus on{' '}
-                <a href={PHONE_HREF} className="font-semibold text-primary-dark underline underline-offset-2">{PHONE_DISPLAY}</a>{' '}
-                or try again.
-              </p>
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={status === 'sending'}
-            className="mt-6 w-full inline-flex items-center justify-center gap-2 rounded-full bg-primary px-7 py-4 text-base font-semibold text-white shadow-lg shadow-primary/30 transition-transform duration-300 hover:scale-[1.02] disabled:opacity-60"
-          >
-            {status === 'sending' ? 'Sending...' : 'Request my consultation'}
-            <ArrowRight className="h-4 w-4" />
-          </button>
-          <p className="mt-3 text-center text-xs text-muted">
-            No obligation. We'll only use your details to respond to your enquiry.
-          </p>
-        </form>
-      )}
-    </div>
-  )
-}
-
-function LpField({ id, label, type = 'text', value, onChange, error, autoComplete }) {
-  return (
-    <div>
-      <label htmlFor={`lp-${id}`} className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted mb-2 block">{label}</label>
-      <input
-        id={`lp-${id}`}
-        type={type}
-        value={value}
-        autoComplete={autoComplete}
-        onChange={(e) => onChange(e.target.value)}
-        aria-invalid={error ? 'true' : undefined}
-        aria-describedby={error ? `lp-${id}-error` : undefined}
-        className={`w-full bg-background border rounded-2xl px-4 py-3 text-ink outline-none transition ${
-          error ? 'border-red-600 focus:ring-4 focus:ring-red-600/15' : 'border-divider focus:border-primary focus:ring-4 focus:ring-primary/15'
-        }`}
+      <iframe
+        src={`https://links.versflows.com/widget/form/${LP_FORM_ID}`}
+        id={`inline-${LP_FORM_ID}`}
+        data-layout="{'id':'INLINE'}"
+        data-trigger-type="alwaysShow"
+        data-trigger-value=""
+        data-activation-type="alwaysActivated"
+        data-activation-value=""
+        data-deactivation-type="neverDeactivate"
+        data-deactivation-value=""
+        data-height="660"
+        data-layout-iframe-id={`inline-${LP_FORM_ID}`}
+        data-form-id={LP_FORM_ID}
+        data-cookie-consent="true"
+        data-cookie-consent-provider="auto"
+        title="Get a quote from Ground Up"
+        onLoad={() => {
+          setLoaded(true)
+          track('lp_form_loaded')
+        }}
+        className={`relative block w-full border-0 transition-opacity duration-500 ${loaded ? 'opacity-100' : 'opacity-0'}`}
+        style={{ minHeight: loaded ? 0 : 660, borderRadius: 8 }}
       />
-      {error && <p id={`lp-${id}-error`} className="mt-1.5 text-xs text-red-700">{error}</p>}
     </div>
   )
 }
@@ -320,7 +256,7 @@ function LpField({ id, label, type = 'text', value, onChange, error, autoComplet
 /* ---------------- page ---------------- */
 export default function LandingPage() {
   useEffect(() => {
-    document.title = 'Bespoke Structural Landscaping Sydney | Ground Up'
+    document.title = "Bespoke Landscaping, Sydney's Lower North Shore | Ground Up"
     window.scrollTo(0, 0)
   }, [])
 
@@ -333,7 +269,7 @@ export default function LandingPage() {
     <div className="bg-background text-ink font-body pb-20 md:pb-0">
       {/* Urgency bar */}
       <div className="relative z-30 bg-primary-dark text-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-center sm:justify-between gap-4 px-4 sm:px-8 py-2.5 text-[11px] sm:text-xs">
+        <div className="mx-auto flex max-w-7xl items-center justify-center px-4 sm:px-8 py-2.5 text-[11px] sm:text-xs">
           <p className="flex items-center gap-2.5 tracking-[0.12em] uppercase font-mono">
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#9BC4A7] opacity-75" />
@@ -342,20 +278,12 @@ export default function LandingPage() {
             <span className="sm:hidden">Limited summer spots</span>
             <span className="hidden sm:inline">Now booking summer projects · Limited spots</span>
           </p>
-          <a href={PHONE_HREF} onClick={() => track('lp_call_click', { where: 'topbar' })} className="hidden sm:inline-flex items-center gap-2 font-semibold hover:text-accent transition">
-            <Phone className="h-3.5 w-3.5" /> {PHONE_DISPLAY}
-          </a>
         </div>
       </div>
 
-      {/* Hero: same photo and style as the homepage */}
-      <section className="relative min-h-[92svh] sm:min-h-[100dvh] flex flex-col overflow-hidden">
-        <img
-          src="/images/home-page-ground-up.webp"
-          alt="Modern home with timber cladding behind a natural swimming pond, a Ground Up project"
-          className="hero-kenburns absolute inset-0 h-full w-full object-cover"
-          fetchPriority="high"
-        />
+      {/* Hero: rotating project photos with a slow zoom and crossfade */}
+      <section className="relative min-h-[92svh] sm:min-h-[100dvh] flex flex-col overflow-hidden bg-deep">
+        <HeroSlides />
         <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
 
         <header className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between px-5 sm:px-8 py-5 [filter:drop-shadow(0_1px_8px_rgba(16,20,15,0.55))]">
@@ -372,24 +300,27 @@ export default function LandingPage() {
         </header>
 
         <div className="relative z-10 flex flex-1 flex-col items-center justify-center text-center px-5 sm:px-8 pb-16 pt-2 [text-shadow:0_1px_12px_rgba(16,20,15,0.5)]">
-          <div className="max-w-4xl">
-            <div className="mx-auto mb-7 sm:mb-9 h-24 w-24 sm:h-32 sm:w-32">
+          <div className="max-w-5xl">
+            <div className="mx-auto mb-6 sm:mb-8 h-20 w-20 sm:h-28 sm:w-28">
               <img src="/brand/stamp-white.png" alt="Constructing sustainable landscapes" className="stamp-spin h-full w-full [filter:drop-shadow(0_1px_6px_rgba(16,20,15,0.6))]" />
             </div>
-            <h1 className="text-white [text-shadow:0_2px_18px_rgba(16,20,15,0.6)]">
-              <span className="block font-display font-semibold text-[1.85rem] sm:text-5xl lg:text-6xl tracking-[0.08em]" style={{ lineHeight: '1.1' }}>
-                Bespoke Structural
+            <h1 className="text-white [text-shadow:0_2px_18px_rgba(16,20,15,0.6)] [text-wrap:balance]">
+              <span className="block font-display font-semibold text-[1.75rem] sm:text-5xl lg:text-6xl tracking-[0.08em]" style={{ lineHeight: '1.1' }}>
+                Bespoke Landscaping
               </span>
-              <span className="block font-display font-semibold text-[1.85rem] sm:text-5xl lg:text-6xl tracking-[0.08em] mt-1 sm:mt-2" style={{ lineHeight: '1.1' }}>
-                Landscaping, Sydney
+              <span className="block font-display font-semibold text-[1.35rem] sm:text-3xl lg:text-[2.6rem] tracking-[0.1em] mt-2 sm:mt-3" style={{ lineHeight: '1.2' }}>
+                Sydney&rsquo;s Lower North Shore
               </span>
             </h1>
+            <p className="mx-auto mt-6 max-w-2xl text-base sm:text-lg leading-relaxed text-white [text-wrap:balance]">
+              Book your free on-site consultation to build a professionally designed and constructed landscape tailored to your home and lifestyle. Servicing Mosman, Cremorne, Hunters Hill, Cammeray and surrounding areas.
+            </p>
 
-            <div className="mt-10 flex flex-col items-center gap-4">
+            <div className="mt-9 flex flex-col items-center gap-4">
               <CallButton className="bg-white text-primary-dark shadow-2xl shadow-black/30 w-full sm:w-auto [text-shadow:none]" />
-              <p className="text-xs font-medium text-white">Speak directly with Angus, the owner.</p>
+              <p className="text-xs sm:text-sm font-medium text-white">Speak directly with Angus, the owner.</p>
               <a href="#quote" onClick={toQuote} className="mt-1 inline-flex items-center justify-center gap-2 rounded-full border border-white/30 bg-deep/55 px-6 py-3 text-sm font-semibold text-white backdrop-blur-md transition hover:border-accent [text-shadow:none]">
-                Or get a quote online <ArrowDown className="h-4 w-4" />
+                Book free consultation <ArrowDown className="h-4 w-4" />
               </a>
             </div>
 
@@ -398,78 +329,122 @@ export default function LandingPage() {
       </section>
 
       {/* Trust strip */}
-      <div className="border-b border-divider bg-surface px-5 py-4">
-        <ul className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-8 gap-y-2 text-[13px] text-ink">
-          <li className="flex items-center gap-2">
-            <span className="flex text-[#E8B12E]">{[0, 1, 2, 3, 4].map((i) => <Star key={i} className="h-3.5 w-3.5 fill-current" />)}</span>
-            Google reviews
-          </li>
-          <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" /> Design &amp; build, one team</li>
-          <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" /> Award-winning gardens</li>
-          <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" /> Sydney-wide</li>
-        </ul>
+      <div className="border-b border-divider bg-surface px-5 py-6 sm:py-8">
+        <div className="mx-auto flex max-w-6xl flex-col sm:flex-row sm:flex-wrap items-center justify-center gap-x-14 gap-y-5 text-[15px] sm:text-base font-medium text-ink">
+          <div className="flex items-center gap-3">
+            <span className="font-display text-3xl sm:text-4xl font-semibold leading-none text-ink">{RATING}</span>
+            <span className="flex flex-col items-start gap-1">
+              <span className="flex text-[#E8B12E]">{[0, 1, 2, 3, 4].map((i) => <Star key={i} className="h-5 w-5 fill-current" />)}</span>
+              <span className="text-sm text-muted">{REVIEW_COUNT} five-star Google reviews</span>
+            </span>
+          </div>
+          <ul className="flex flex-col sm:flex-row items-start sm:items-center gap-x-14 gap-y-2.5">
+            <li className="flex items-center gap-2.5"><Check className="h-5 w-5 text-primary" strokeWidth={2.5} /> Design &amp; build, one team</li>
+            <li className="flex items-center gap-2.5"><Check className="h-5 w-5 text-primary" strokeWidth={2.5} /> Award-winning gardens</li>
+            <li className="flex items-center gap-2.5"><Check className="h-5 w-5 text-primary" strokeWidth={2.5} /> Local to the Lower North Shore</li>
+          </ul>
+        </div>
       </div>
 
       {/* Quote form */}
       <section id="quote" className="scroll-mt-4 px-5 sm:px-8 py-16 sm:py-24">
         <div className="mx-auto max-w-7xl grid gap-10 lg:grid-cols-12 lg:gap-14">
           <div className="lg:col-span-5">
-            <p className="font-mono text-xs uppercase tracking-[0.25em] text-primary-dark">╱ Get a quote</p>
+            <p className="font-mono text-xs uppercase tracking-[0.25em] text-primary-dark">╱ Free on-site consultation</p>
             <h2 className="font-display mt-4 text-2xl sm:text-4xl font-semibold tracking-[0.12em] text-ink">Tell us about your project</h2>
-            <p className="mt-5 text-muted text-lg leading-relaxed">Three quick questions, under a minute. Angus will call you back to talk it through.</p>
-
-            <div className="mt-10 rounded-4xl bg-primary-dark p-7 text-white">
-              <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-white/60">Prefer to talk?</p>
-              <p className="mt-3 text-lg leading-snug">Call Angus directly and get your project booked in.</p>
-              <CallButton size="md" className="mt-6 w-full bg-white text-primary-dark" />
-              <p className="mt-4 flex items-center gap-2 text-xs text-white/60">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#9BC4A7]" /> Limited summer spots remaining
-              </p>
-            </div>
+            <p className="mt-5 text-muted text-lg leading-relaxed">Takes under a minute. Angus will call you back to book your free on-site consultation.</p>
           </div>
           <div className="lg:col-span-7">
-            <div className="relative rounded-5xl border border-divider bg-surface p-6 sm:p-10 shadow-xl shadow-primary/5">
-              <QuoteForm />
+            <div className="relative rounded-5xl border border-divider bg-surface px-2 py-4 sm:p-6 shadow-xl shadow-primary/5 overflow-hidden">
+              <LandingGhlForm />
             </div>
           </div>
         </div>
       </section>
 
-      {/* Projects */}
-      <section className="px-5 sm:px-8 pb-20 sm:pb-28 pt-4">
+      {/* Services: the same section as the website (tiles don't link off the page here) */}
+      <ServicesGrid linkTiles={false} animate={false} eyebrow="What we do" title="Our landscaping" accentTitle="services." />
+
+      {/* Recent work: North Shore projects only */}
+      <section className="px-5 sm:px-8 py-20 sm:py-28">
         <div className="mx-auto max-w-7xl">
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6">
             <div>
               <p className="font-mono text-xs uppercase tracking-[0.25em] text-primary-dark">╱ Recent work</p>
-              <h2 className="font-display mt-4 text-2xl sm:text-4xl font-semibold tracking-[0.12em] text-ink">Built across Sydney</h2>
+              <h2 className="font-display mt-4 text-2xl sm:text-4xl font-semibold tracking-[0.12em] text-ink [text-wrap:balance]">See our recent work across the Lower North Shore</h2>
             </div>
-            <a href="#quote" onClick={toQuote} className="inline-flex items-center gap-2 text-sm font-semibold text-primary-dark hover:text-primary transition">
-              Start your project <ArrowRight className="h-4 w-4" />
+            <a href="#quote" onClick={toQuote} className="inline-flex flex-none items-center gap-2 text-sm font-semibold text-primary-dark hover:text-primary transition">
+              Book free consultation <ArrowRight className="h-4 w-4" />
             </a>
           </div>
           <div className="mt-10 grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
-            {PROJECTS.map((p, i) => (
-              <figure key={p.image} className={`group relative overflow-hidden rounded-3xl sm:rounded-4xl sm:aspect-[4/3] ${i === PROJECTS.length - 1 ? 'col-span-2 lg:col-span-1 aspect-[16/10]' : 'aspect-[4/5]'}`}>
-                <img src={p.image} alt={p.alt} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                <div className="absolute inset-0 bg-gradient-to-t from-deep/75 via-transparent to-transparent" />
-                <figcaption className="absolute bottom-0 left-0 p-4 sm:p-5 text-white">
-                  <span className="block font-mono text-[10px] uppercase tracking-[0.25em] text-white/75">{p.location}</span>
-                  <span className="block mt-1 text-sm sm:text-base font-semibold leading-snug">{p.title}</span>
-                </figcaption>
-              </figure>
+            {NORTH_SHORE_PROJECTS.map((p) => (
+              <InstaTile key={p.image} project={p} className="rounded-3xl sm:rounded-4xl aspect-[4/5] sm:aspect-[4/3]" />
             ))}
           </div>
         </div>
       </section>
 
+      {/* Why choose us + construction photo */}
+      <section className="bg-surface border-y border-divider px-5 sm:px-8 py-16 sm:py-24">
+        <div className="mx-auto max-w-7xl grid gap-10 lg:grid-cols-12 lg:gap-14">
+          <div className="lg:col-span-7">
+            <p className="font-mono text-xs uppercase tracking-[0.25em] text-primary-dark">╱ Why choose us</p>
+            <h2 className="font-display mt-4 text-2xl sm:text-4xl font-semibold tracking-[0.12em] text-ink">Landscapes built around your property</h2>
+            <div className="mt-10 grid gap-8 sm:grid-cols-2">
+              {WHY_US.map((w) => (
+                <div key={w.title}>
+                  <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-white">
+                    <w.icon className="h-5 w-5" />
+                  </span>
+                  <h3 className="mt-4 text-lg font-semibold text-ink">{w.title}</h3>
+                  <p className="mt-2 text-muted leading-relaxed">{w.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="lg:col-span-5">
+            <div className="relative aspect-[4/3] lg:aspect-auto lg:h-full overflow-hidden rounded-4xl shadow-xl shadow-primary/10">
+              <img src="/images/ground-up-workers.webp" alt="The Ground Up team building stone steps and gabion walls on site" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Reviews */}
-      <section className="bg-surface px-5 sm:px-8 py-20 sm:py-24 border-y border-divider">
+      <section className="px-5 sm:px-8 py-20 sm:py-24">
         <div className="mx-auto max-w-7xl">
           <div className="text-center max-w-2xl mx-auto">
-            <p className="font-mono text-xs uppercase tracking-[0.25em] text-primary-dark">╱ Reviews</p>
-            <h2 className="font-display mt-4 text-2xl sm:text-4xl font-semibold tracking-[0.12em] text-ink">What our clients say</h2>
+            <p className="font-mono text-xs uppercase tracking-[0.25em] text-primary-dark">╱ {RATING} from {REVIEW_COUNT} Google reviews</p>
+            <h2 className="font-display mt-4 text-2xl sm:text-4xl font-semibold tracking-[0.12em] text-ink">Why trust us</h2>
           </div>
-          <GoogleReviews className="mt-10" />
+          <NearView minHeight={420}>
+            <GoogleReviews className="mt-10" />
+          </NearView>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="bg-surface border-t border-divider px-5 sm:px-8 py-20 sm:py-24">
+        <div className="mx-auto max-w-3xl">
+          <div className="text-center">
+            <p className="font-mono text-xs uppercase tracking-[0.25em] text-primary-dark">╱ FAQ</p>
+            <h2 className="font-display mt-4 text-2xl sm:text-4xl font-semibold tracking-[0.12em] text-ink">Common questions</h2>
+          </div>
+          <div className="mt-10 divide-y divide-divider border-y border-divider">
+            {FAQS.map((f, i) => (
+              <details key={f.q} className="group py-2" open={i === 0}>
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-4 text-left text-base sm:text-lg font-semibold text-ink [&::-webkit-details-marker]:hidden">
+                  {f.q}
+                  <span className="relative flex h-8 w-8 flex-none items-center justify-center rounded-full border border-divider text-primary-dark transition-transform duration-300 group-open:rotate-45">
+                    <span className="absolute h-px w-3.5 bg-current" />
+                    <span className="absolute h-3.5 w-px bg-current" />
+                  </span>
+                </summary>
+                <p className="pb-5 pr-12 text-muted leading-relaxed">{f.a}</p>
+              </details>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -478,13 +453,13 @@ export default function LandingPage() {
         <img src="/images/project-hunters-hill-pool-terrace.webp" alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
         <div className="absolute inset-0 bg-deep/80" />
         <div className="relative mx-auto max-w-3xl text-center">
-          <p className="font-mono text-xs uppercase tracking-[0.25em] text-white/70">Limited summer spots</p>
-          <h2 className="font-display mt-4 text-2xl sm:text-4xl font-semibold tracking-[0.12em] [text-wrap:balance]">Let's get your project booked in</h2>
-          <p className="mt-5 text-white/80 text-lg">Talk to Angus about your site, your ideas and your timing.</p>
+          <p className="font-mono text-xs uppercase tracking-[0.25em] text-white/70">Lower North Shore · Limited summer spots</p>
+          <h2 className="font-display mt-4 text-2xl sm:text-4xl font-semibold tracking-[0.12em] [text-wrap:balance]">Ready to transform your outdoor space?</h2>
+          <p className="mt-5 text-white/80 text-lg [text-wrap:balance]">Discuss your landscaping project with Angus and request your free on-site consultation.</p>
           <div className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-4">
             <CallButton className="bg-white text-primary-dark w-full sm:w-auto" />
             <a href="#quote" onClick={toQuote} className="inline-flex items-center gap-2 rounded-full border border-white/40 px-7 py-4 font-semibold hover:bg-white/10 transition w-full sm:w-auto justify-center">
-              Get a quote online
+              Request a consultation
             </a>
           </div>
         </div>
@@ -494,18 +469,13 @@ export default function LandingPage() {
       <footer className="bg-deep text-white/60 px-5 sm:px-8 py-10 text-xs">
         <div className="mx-auto max-w-7xl flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
           <img src="/brand/GroundUp_Logo_White_Spaced.png" alt="Ground Up" className="h-3.5 w-auto opacity-80" />
-          <p>Sydney, Australia · ABN 70 624 068 257 · <a href="/privacy" className="hover:text-white">Privacy</a> · <a href="/terms" className="hover:text-white">Terms</a></p>
+          <p>Bespoke landscaping across Sydney&rsquo;s Lower North Shore · ABN 70 624 068 257 · <a href="/privacy" className="hover:text-white">Privacy</a> · <a href="/terms" className="hover:text-white">Terms</a></p>
         </div>
       </footer>
 
       {/* Sticky mobile call bar */}
       <div className="fixed inset-x-0 bottom-0 z-40 md:hidden border-t border-divider bg-surface/95 backdrop-blur-md px-3 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
-        <div className="flex gap-2.5">
-          <CallButton size="md" label="Call now" className="flex-[2] bg-primary text-white shadow-lg shadow-primary/30" />
-          <a href="#quote" onClick={toQuote} className="flex-1 inline-flex items-center justify-center rounded-full border border-primary/40 text-primary-dark font-semibold text-sm">
-            Get quote
-          </a>
-        </div>
+        <CallButton size="md" label={`Call now · ${PHONE_DISPLAY}`} className="w-full bg-primary text-white shadow-lg shadow-primary/30" />
       </div>
     </div>
   )

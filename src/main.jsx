@@ -52,7 +52,7 @@ createRoot(document.getElementById('root')).render(
         <Route path="/contact" element={withLayout(<ContactPage />)} />
         <Route path="/privacy" element={<PrivacyPolicy />} />
         <Route path="/terms" element={<Terms />} />
-        <Route path="/landscaping-sydney" element={<LandingPage />} />
+        <Route path="/landscaping-north-shore" element={<LandingPage />} />
         <Route path="*" element={withLayout(<NotFoundPage />)} />
       </Routes>
     </BrowserRouter>

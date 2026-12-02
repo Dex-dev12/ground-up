@@ -65,8 +65,14 @@
   @keyframes stamp-spin {
     to { transform: rotate(360deg); }
   }
+  /* landing page header slides: each slide zooms in fresh every time it shows */
+  .lp-zoom { animation: lp-zoom 8s ease-out forwards; }
+  @keyframes lp-zoom {
+    from { transform: scale(1); }
+    to   { transform: scale(1.1); }
+  }
   @media (prefers-reduced-motion: reduce) {
-    .hero-kenburns, .stamp-spin, .scroll-cue { animation: none; }
+    .hero-kenburns, .stamp-spin, .scroll-cue, .lp-zoom { animation: none; }
   }
   .glass {
     background: rgba(224,226,228,0.65);

@@ -18,8 +18,10 @@ import { PROJECTS } from './SitePages.jsx'
    No site navigation on purpose, so visitors aren't pulled away.
 ---------------------------------------------------------------- */
 
-const PHONE_DISPLAY = '0428 978 887'
-const PHONE_HREF = 'tel:+61428978887'
+// GHL tracking number: forwards to Angus (0428 978 887) and logs ad calls in the CRM.
+// Only used on this landing page; the main site and Google profile keep 0428 978 887.
+const PHONE_DISPLAY = '0485 073 164'
+const PHONE_HREF = 'tel:+61485073164'
 
 // Google rating as shown on the reviews widget (update when it changes)
 const RATING = '5.0'
@@ -109,7 +111,7 @@ const FAQS = [
   },
   {
     q: 'How does the free consultation work?',
-    a: 'Send the form or call Angus on 0428 978 887. He will talk through your ideas, visit your site for a free on-site consultation, then put together a clear written quote for your project.',
+    a: 'Send the form or call Angus on 0485 073 164. He will talk through your ideas, visit your site for a free on-site consultation, then put together a clear written quote for your project.',
   },
 ]
 

@@ -104,7 +104,7 @@
       ]
     },
     {
-      "source": "/thank-you",
+      "source": "/thank-you-consultation",
       "headers": [
         {
           "key": "X-Robots-Tag",

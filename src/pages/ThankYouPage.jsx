@@ -2,7 +2,9 @@ import { useEffect } from 'react'
 import { Check, ArrowUpRight } from 'lucide-react'
 
 /* ----------------------------------------------------------------
-   Thank-you page (/thank-you). The landing page's GHL form redirects
+   Thank-you page (/thank-you-consultation). The old WordPress /thank-you
+   address still redirects to /contact, so this page has its own URL.
+   The landing page's GHL form redirects
    here after a successful submit, so Google Ads can count a lead
    every time this page loads (URL-based conversion, no label needed).
    Hidden from Google (noindex) and not linked from anywhere.

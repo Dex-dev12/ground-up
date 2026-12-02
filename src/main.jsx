@@ -54,7 +54,7 @@ createRoot(document.getElementById('root')).render(
         <Route path="/privacy" element={<PrivacyPolicy />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/landscaping-north-shore" element={<LandingPage />} />
-        <Route path="/thank-you" element={<ThankYouPage />} />
+        <Route path="/thank-you-consultation" element={<ThankYouPage />} />
         <Route path="*" element={withLayout(<NotFoundPage />)} />
       </Routes>
     </BrowserRouter>

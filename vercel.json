@@ -1,15 +1,107 @@
 {
   "trailingSlash": false,
   "redirects": [
-    { "source": "/landscaping-and-horticulturist-services", "destination": "/services", "permanent": true },
-    { "source": "/luxury-landscaping", "destination": "/services", "permanent": true },
-    { "source": "/thank-you", "destination": "/contact", "permanent": true },
-    { "source": "/testimonial/:path*", "destination": "/about", "permanent": true },
-    { "source": "/our_projects/:path*", "destination": "/projects", "permanent": true },
-    { "source": "/projects_launch/:path*", "destination": "/projects", "permanent": true },
-    { "source": "/home_slider/:path*", "destination": "/", "permanent": true },
-    { "source": "/sitemap_index.xml", "destination": "/sitemap.xml", "permanent": true },
-    { "source": "/:name(.*)-sitemap.xml", "destination": "/sitemap.xml", "permanent": true }
+    {
+      "source": "/landscaping-and-horticulturist-services",
+      "destination": "/services",
+      "permanent": true
+    },
+    {
+      "source": "/luxury-landscaping",
+      "destination": "/services",
+      "permanent": true
+    },
+    {
+      "source": "/thank-you",
+      "destination": "/contact",
+      "permanent": true
+    },
+    {
+      "source": "/testimonial/:path*",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/our_projects/:path*",
+      "destination": "/projects",
+      "permanent": true
+    },
+    {
+      "source": "/projects_launch/:path*",
+      "destination": "/projects",
+      "permanent": true
+    },
+    {
+      "source": "/home_slider/:path*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/sitemap_index.xml",
+      "destination": "/sitemap.xml",
+      "permanent": true
+    },
+    {
+      "source": "/:name(.*)-sitemap.xml",
+      "destination": "/sitemap.xml",
+      "permanent": true
+    }
   ],
-  "rewrites": [{ "source": "/(.*)", "destination": "/" }]
+  "rewrites": [
+    {
+      "source": "/landscaping-north-shore",
+      "destination": "/landing.html"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/images/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
+      "source": "/brand/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
+      "source": "/landscaping-north-shore",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/landing.html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    }
+  ]
 }

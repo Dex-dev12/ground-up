@@ -8,23 +8,12 @@
     <meta name="description" content="Ground Up — specialists in bespoke landscape design and construction, creating sophisticated architectural gardens and exceptional outdoor living spaces for Sydney and surrounding areas." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Exo+2:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&display=swap"
-      rel="stylesheet"
-    />
+    <!-- fonts load without blocking the first paint -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&amp;family=Exo+2:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&amp;family=Exo+2:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&amp;display=swap" /></noscript>
     <link rel="preconnect" href="https://links.versflows.com" />
     <link rel="dns-prefetch" href="https://stcdn.leadconnectorhq.com" />
     <link rel="dns-prefetch" href="https://backend.leadconnectorhq.com" />
-    <script>
-      // Ads landing page: start downloading the first header photo before the app loads
-      if (location.pathname.replace(/\/$/, '') === '/landscaping-north-shore') {
-        [['/images/pool-sandstone-surrounds-mobile.webp', '(max-width: 767px)'], ['/images/pool-sandstone-surrounds.webp', '(min-width: 768px)']].forEach(function (h) {
-          var l = document.createElement('link')
-          l.rel = 'preload'; l.as = 'image'; l.href = h[0]; l.media = h[1]; l.setAttribute('fetchpriority', 'high')
-          document.head.appendChild(l)
-        })
-      }
-    </script>
   </head>
   <body>
     <div id="root"></div>

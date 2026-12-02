@@ -36,6 +36,15 @@ const SLIDE_MS = 6000
 
 const INSTAGRAM_URL = 'https://www.instagram.com/groundup.com.co/'
 
+// Project photos that have a 600px copy for phones
+const HAS_SM = new Set([
+  '/images/project-hunters-hill-best-view.webp',
+  '/images/project-roseville-sandstone-pool.webp',
+  '/images/project-hunters-hill-pool-terrace.webp',
+  '/images/project-taronga-zoo.webp',
+])
+const smSrc = (src) => src.replace('.webp', '-sm.webp')
+
 // Project photo that opens Ground Up's Instagram in a new tab
 function InstaTile({ project, className = '', big = false }) {
   return (
@@ -47,7 +56,14 @@ function InstaTile({ project, className = '', big = false }) {
       aria-label={`${project.title}, ${project.location}. See more on Instagram`}
       className={`group relative block overflow-hidden ${className}`}
     >
-      <img src={project.image} alt={project.alt} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+      <img
+        src={project.image}
+        srcSet={HAS_SM.has(project.image) ? `${smSrc(project.image)} 600w, ${project.image} 1024w` : undefined}
+        sizes="(min-width: 1024px) 33vw, 50vw"
+        alt={project.alt}
+        loading="lazy"
+        decoding="async"
+        className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
       <div className="absolute inset-0 bg-gradient-to-t from-deep/75 via-transparent to-transparent" />
       <span className={`absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-deep/55 backdrop-blur-md text-white font-semibold transition group-hover:bg-deep/80 ${big ? 'px-4 py-2 text-xs sm:text-sm' : 'px-2.5 py-1.5 text-[10px] sm:text-[11px]'}`}>
         Instagram <ArrowUpRight className={big ? 'h-4 w-4' : 'h-3 w-3'} />
@@ -202,19 +218,44 @@ function CallButton({ className = '', size = 'lg', label }) {
   )
 }
 
-// Native GHL form for the landing page. The iframe is in the first render (not
-// lazy) so it starts loading with the page; a skeleton covers it until ready.
+// Native GHL form for the landing page. Every GHL form runs Cloudflare's
+// invisible spam check, which is heavy on phones, so the form starts loading
+// just after the page has painted (or straight away if it scrolls into view
+// first). It sits below the full-screen header, so it's ready before people
+// reach it; a skeleton covers it until then.
 const LP_FORM_ID = 'qGj45jP4ZLum8Mm6p9ou'
 
 function LandingGhlForm() {
+  const [start, setStart] = useState(false)
   const [loaded, setLoaded] = useState(false)
+  const wrapRef = useRef(null)
 
   useEffect(() => {
-    loadGhlEmbedScript()
+    let timer
+    const go = () => setStart(true)
+    const afterLoad = () => {
+      timer = setTimeout(go, 300)
+    }
+    if (document.readyState === 'complete') afterLoad()
+    else window.addEventListener('load', afterLoad, { once: true })
+    let io
+    if (wrapRef.current && typeof IntersectionObserver !== 'undefined') {
+      io = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && go(), { rootMargin: '300px 0px' })
+      io.observe(wrapRef.current)
+    }
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('load', afterLoad)
+      io?.disconnect()
+    }
   }, [])
 
+  useEffect(() => {
+    if (start) loadGhlEmbedScript()
+  }, [start])
+
   return (
-    <div className="relative">
+    <div ref={wrapRef} className="relative" style={start ? undefined : { minHeight: 660 }}>
       {!loaded && (
         <div aria-hidden="true" className="absolute inset-0 p-4 animate-pulse">
           {[0, 1, 2, 3, 4, 5].map((i) => (
@@ -226,7 +267,7 @@ function LandingGhlForm() {
           <div className="mt-8 ml-auto h-14 w-44 rounded-full bg-divider/70" />
         </div>
       )}
-      <iframe
+      {start && <iframe
         src={`https://links.versflows.com/widget/form/${LP_FORM_ID}`}
         id={`inline-${LP_FORM_ID}`}
         data-layout="{'id':'INLINE'}"
@@ -248,7 +289,7 @@ function LandingGhlForm() {
         }}
         className={`relative block w-full border-0 transition-opacity duration-500 ${loaded ? 'opacity-100' : 'opacity-0'}`}
         style={{ minHeight: loaded ? 0 : 660, borderRadius: 8 }}
-      />
+      />}
     </div>
   )
 }
@@ -352,7 +393,7 @@ export default function LandingPage() {
           <div className="lg:col-span-5">
             <p className="font-mono text-xs uppercase tracking-[0.25em] text-primary-dark">╱ Free on-site consultation</p>
             <h2 className="font-display mt-4 text-2xl sm:text-4xl font-semibold tracking-[0.12em] text-ink">Tell us about your project</h2>
-            <p className="mt-5 text-muted text-lg leading-relaxed">Takes under a minute. Angus will call you back to book your free on-site consultation.</p>
+            <p className="mt-5 text-ink/75 text-lg leading-relaxed">Takes under a minute. Angus will call you back to book your free on-site consultation.</p>
           </div>
           <div className="lg:col-span-7">
             <div className="relative rounded-5xl border border-divider bg-surface px-2 py-4 sm:p-6 shadow-xl shadow-primary/5 overflow-hidden">
@@ -405,7 +446,7 @@ export default function LandingPage() {
           </div>
           <div className="lg:col-span-5">
             <div className="relative aspect-[4/3] lg:aspect-auto lg:h-full overflow-hidden rounded-4xl shadow-xl shadow-primary/10">
-              <img src="/images/ground-up-workers.webp" alt="The Ground Up team building stone steps and gabion walls on site" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+              <img src="/images/ground-up-workers.webp" srcSet="/images/ground-up-workers-sm.webp 600w, /images/ground-up-workers.webp 858w" sizes="(min-width: 1024px) 40vw, 100vw" decoding="async" alt="The Ground Up team building stone steps and gabion walls on site" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
             </div>
           </div>
         </div>

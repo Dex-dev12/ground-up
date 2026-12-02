@@ -55,6 +55,7 @@ export const SERVICES_FULL = [
     includes: ['Excavation and site preparation', 'Concrete services', 'Retaining walls', 'Driveways'],
     text: 'Excavation, concrete, retaining walls and driveways: the groundwork and structure every garden is built on.',
     image: '/images/ground-up-workers.webp',
+    imageSm: '/images/ground-up-workers-sm.webp',
   },
   {
     icon: BrickWall,

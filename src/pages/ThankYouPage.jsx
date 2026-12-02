@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Phone, Check, ArrowUpRight } from 'lucide-react'
+import { Check, ArrowUpRight } from 'lucide-react'
 
 /* ----------------------------------------------------------------
    Thank-you page (/thank-you). The landing page's GHL form redirects
@@ -8,8 +8,6 @@ import { Phone, Check, ArrowUpRight } from 'lucide-react'
    Hidden from Google (noindex) and not linked from anywhere.
 ---------------------------------------------------------------- */
 
-const PHONE_DISPLAY = '0428 978 887'
-const PHONE_HREF = 'tel:+61428978887'
 const INSTAGRAM_URL = 'https://www.instagram.com/groundup.com.co/'
 
 const STEPS = [
@@ -79,17 +77,9 @@ export default function ThankYouPage() {
           </ol>
         </div>
 
-        {/* Call button */}
-        <div className="mx-auto mt-14 max-w-3xl text-center">
-          <a
-            href={PHONE_HREF}
-            onClick={() => track('lp_call_click', { page: 'thank-you' })}
-            className="inline-flex items-center justify-center gap-3 rounded-full bg-white px-8 py-4 text-lg font-semibold text-primary-dark transition-transform duration-300 hover:scale-[1.03] active:scale-[0.98]"
-          >
-            <Phone className="h-5 w-5" strokeWidth={2.2} />
-            Call {PHONE_DISPLAY}
-          </a>
-          <p className="mt-6">
+        {/* Instagram link */}
+        <div className="mx-auto mt-12 max-w-3xl text-center">
+          <p>
             <a
               href={INSTAGRAM_URL}
               target="_blank"

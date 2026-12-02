@@ -28,9 +28,9 @@ const REVIEW_COUNT = 14
 // Header slideshow: real project photos crossfading with a slow zoom.
 // Phones get smaller portrait-cropped copies; index.html preloads slide 1.
 const HERO_SLIDES = [
-  { src: '/images/pool-sandstone-surrounds.webp', alt: 'Tiered sandstone retaining walls and paving around a pool, a Ground Up project' },
-  { src: '/images/pool-boulder-garden-bed.webp', alt: 'Sandstone boulders, new garden beds and a paved path beside a pool, a Ground Up project' },
-  { src: '/images/pool-lawn-glass-fence.webp', alt: 'Pool with stone coping, glass fencing and a new lawn, a Ground Up project' },
+  { src: '/images/pool-sandstone-surrounds-desktop.webp', mobile: '/images/pool-sandstone-surrounds-mobile.webp', alt: 'Tiered sandstone retaining walls and paving around a pool, a Ground Up project' },
+  { src: '/images/pool-boulder-garden-bed.webp', mobile: '/images/pool-boulder-garden-bed-mobile.webp', alt: 'Sandstone boulders, new garden beds and a paved path beside a pool, a Ground Up project' },
+  { src: '/images/pool-lawn-glass-fence-desktop.webp', mobile: '/images/pool-lawn-glass-fence-mobile.webp', alt: 'Pool with stone coping, glass fencing and a new lawn, a Ground Up project' },
 ]
 const SLIDE_MS = 6000
 
@@ -149,7 +149,7 @@ function HeroSlides() {
     <div className="absolute inset-0 overflow-hidden">
       {HERO_SLIDES.map((s, i) => (i === 0 || loadRest) && (
         <picture key={s.src}>
-          <source media="(max-width: 767px)" srcSet={s.src.replace('.webp', '-mobile.webp')} />
+          <source media="(max-width: 767px)" srcSet={s.mobile} />
           <img
             src={s.src}
             alt={i === active ? s.alt : ''}

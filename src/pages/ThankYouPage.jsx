@@ -79,13 +79,12 @@ export default function ThankYouPage() {
           </ol>
         </div>
 
-        {/* Call sooner */}
+        {/* Call button */}
         <div className="mx-auto mt-14 max-w-3xl text-center">
-          <p className="text-white/80">Prefer to talk now?</p>
           <a
             href={PHONE_HREF}
             onClick={() => track('lp_call_click', { page: 'thank-you' })}
-            className="mt-4 inline-flex items-center justify-center gap-3 rounded-full bg-white px-8 py-4 text-lg font-semibold text-primary-dark transition-transform duration-300 hover:scale-[1.03] active:scale-[0.98]"
+            className="inline-flex items-center justify-center gap-3 rounded-full bg-white px-8 py-4 text-lg font-semibold text-primary-dark transition-transform duration-300 hover:scale-[1.03] active:scale-[0.98]"
           >
             <Phone className="h-5 w-5" strokeWidth={2.2} />
             Call {PHONE_DISPLAY}

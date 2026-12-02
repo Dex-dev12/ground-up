@@ -6,6 +6,7 @@ import { AboutPage, ServicesPage, ServiceDetailPage, ProjectsPage, Sustainabilit
 import PrivacyPolicy from './pages/PrivacyPolicy.jsx'
 import Terms from './pages/Terms.jsx'
 import LandingPage from './pages/LandingPage.jsx'
+import ThankYouPage from './pages/ThankYouPage.jsx'
 import './index.css'
 
 const withLayout = (page) => <Layout>{page}</Layout>
@@ -53,6 +54,7 @@ createRoot(document.getElementById('root')).render(
         <Route path="/privacy" element={<PrivacyPolicy />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/landscaping-north-shore" element={<LandingPage />} />
+        <Route path="/thank-you" element={<ThankYouPage />} />
         <Route path="*" element={withLayout(<NotFoundPage />)} />
       </Routes>
     </BrowserRouter>

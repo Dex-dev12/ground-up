@@ -46,6 +46,7 @@ export const SERVICES_FULL = [
     includes: ['Site walk and consultation', 'Concept plans: layout, materials and plants', 'Plan revisions and approval', 'Residential and commercial design'],
     text: 'We walk the site with you, then design the layout, materials and plants around your home and how you want to live outdoors.',
     image: '/images/alfresco-pool-terrace.webp',
+    imageSm: '/images/alfresco-pool-terrace-sm.webp',
   },
   {
     icon: Shovel,
@@ -62,6 +63,7 @@ export const SERVICES_FULL = [
     includes: ['Sandstone walls', 'Stone retaining walls', 'Steps and stairs', 'Feature stonework'],
     text: 'Sandstone walls, steps and feature stonework, built by stone masons with real attention to detail.',
     image: '/images/stone-retaining-wall-steps.webp',
+    imageSm: '/images/stone-retaining-wall-steps-sm.webp',
   },
   {
     icon: Grid2x2,
@@ -70,6 +72,7 @@ export const SERVICES_FULL = [
     includes: ['Natural stone and sandstone paving', 'Crazy paving', 'Outdoor tiling', 'Paths, courtyards and terraces'],
     text: 'Natural stone, sandstone and tiled surfaces for paths, courtyards, terraces and outdoor living areas.',
     image: '/images/sandstone-pavers-bench.webp',
+    imageSm: '/images/sandstone-pavers-bench-sm.webp',
   },
   {
     icon: Sprout,
@@ -1258,14 +1261,18 @@ export function ServicesGrid({
   title = 'One team,',
   accentTitle = 'every discipline.',
   intro = 'With special attention to architecture, craftsmanship and detail, we endeavour to use local Australian materials that are ethically sourced and produced.',
+  linkTiles = true, // false on the ads landing page so visitors aren't sent off the page
+  animate = true, // false shows the tiles straight away (no scroll fade-in)
 }) {
   const items = SERVICES_FULL.filter((svc) => svc.slug !== exclude)
+  const TileTag = linkTiles ? 'a' : 'div'
   // Five tiles (a service page hiding itself): 3 across, then 2 wider tiles,
   // unless a "View all services" tile fills the sixth spot
   const showViewAll = viewAll && items.length === 5
   const five = items.length === 5 && !showViewAll
   const ref = useRef(null)
   useEffect(() => {
+    if (!animate) return undefined
     const ctx = gsap.context(() => {
       gsap.from('.svc-tile', {
         scrollTrigger: { trigger: ref.current, start: 'top 90%', once: true },
@@ -1277,7 +1284,7 @@ export function ServicesGrid({
       })
     }, ref)
     return () => ctx.revert()
-  }, [])
+  }, [animate])
 
   return (
     <section id="services" ref={ref} className="relative py-24 px-6 sm:px-10 lg:px-16 bg-deep text-white overflow-hidden rounded-t-6xl scroll-mt-0">
@@ -1319,16 +1326,20 @@ export function ServicesGrid({
                   'rounded-b-4xl sm:rounded-bl-none',
                 ][i]
             return (
-              <a
+              <TileTag
                 key={i}
-                href={`/services/${svc.slug}`}
+                {...(linkTiles ? { href: `/services/${svc.slug}` } : {})}
                 className={`svc-tile group block bg-deep overflow-hidden relative ${cornerRadius}`}
               >
                 {/* Background photo, visible through the dark panel */}
                 <div className="absolute inset-0">
                   <img
                     src={svc.image}
+                    srcSet={svc.imageSm ? `${svc.imageSm} 800w, ${svc.image} 1600w` : undefined}
+                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                     alt=""
+                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700 ease-out"
                   />
                   <div className="absolute inset-0 bg-gradient-to-b from-deep/35 via-deep/55 to-deep/92 group-hover:from-deep/20 group-hover:via-deep/40 group-hover:to-deep/85 transition-colors duration-700" />
@@ -1346,7 +1357,7 @@ export function ServicesGrid({
                   <h3 className="font-display font-bold text-xl sm:text-2xl mb-3">{svc.title}</h3>
                   <p className="text-white/55 text-sm leading-relaxed">{svc.text}</p>
                 </div>
-              </a>
+              </TileTag>
             )
           })}
           {showViewAll && (
@@ -1534,7 +1545,7 @@ const GHL_FORM_URL = `https://links.versflows.com/widget/form/${GHL_FORM_ID}`
 const GHL_EMBED_SCRIPT = 'https://links.versflows.com/js/form_embed.js'
 
 let ghlEmbedLoad
-function loadGhlEmbedScript() {
+export function loadGhlEmbedScript() {
   if (!ghlEmbedLoad) {
     ghlEmbedLoad = new Promise((resolve) => {
       const script = document.createElement('script')
